@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Bot, Play, AlertTriangle, CheckCircle, ShieldAlert } from 'lucide-react';
 import PageWrapper from '../../../../layouts/DashboardLayout/PageWrapper';
 import Button from '../../../../components/ui/Button';
+import { aiApi } from '../../../../services/api/aiApi';
+import { toast } from 'react-toastify';
 import './SpamAnalyzer.css';
 
 export default function SpamAnalyzer() {
@@ -9,23 +11,19 @@ export default function SpamAnalyzer() {
   const [analyzing, setAnalyzing] = useState(false);
   const [results, setResults] = useState(null);
 
-  const handleAnalyze = () => {
+  const handleAnalyze = async () => {
     if (!content.trim()) return;
     setAnalyzing(true);
-    // Mock API delay
-    setTimeout(() => {
-      setResults({
-        score: 85,
-        deliverability: 'Good',
-        issues: [
-          { type: 'warning', text: 'Excessive use of exclamation marks detected.' },
-          { type: 'danger', text: 'Spam trigger phrase found: "Free Money"' },
-          { type: 'success', text: 'Good text-to-image ratio.' },
-          { type: 'success', text: 'No broken links detected.' }
-        ]
-      });
+    setResults(null);
+    try {
+      const data = await aiApi.analyzeSpam(content);
+      setResults(data);
+    } catch (err) {
+      console.error(err);
+      toast.error('Failed to analyze spam content.');
+    } finally {
       setAnalyzing(false);
-    }, 1500);
+    }
   };
 
   return (
