@@ -3,7 +3,7 @@ import AIEmailSidebar from '../components/AIEmailSidebar';
 import AIPropertiesPanel from '../components/AIPropertiesPanel';
 import ChatContainer from '../components/ChatArea/ChatContainer';
 import PromptInput from '../components/ChatArea/PromptInput';
-import { aiMockService } from '../services/aiMockService';
+import { aiApi } from '../../../../services/api/aiApi';
 import { mockHistory, mockDrafts } from '../data/mockHistory';
 import { toast } from 'react-toastify';
 import Modal from '../../../../components/ui/Modal/Modal';
@@ -62,7 +62,7 @@ export default function AIEmailWriter() {
     setLoading(true);
 
     try {
-      const stream = await aiMockService.generateEmailStream(promptText);
+      const stream = await aiApi.generateEmailStream(promptText);
       
       const aiMsgId = Date.now() + 1;
       let fullContent = "";

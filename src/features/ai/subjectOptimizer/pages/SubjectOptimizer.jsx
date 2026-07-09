@@ -4,6 +4,7 @@ import { toast } from 'react-toastify';
 import PageWrapper from '../../../../layouts/DashboardLayout/PageWrapper';
 import Button from '../../../../components/ui/Button';
 import Input from '../../../../components/ui/Input';
+import { aiApi } from '../../../../services/api/aiApi';
 import './SubjectOptimizer.css';
 
 export default function SubjectOptimizer() {
@@ -12,22 +13,21 @@ export default function SubjectOptimizer() {
   const [suggestions, setSuggestions] = useState([]);
   const [copiedIndex, setCopiedIndex] = useState(null);
 
-  const handleOptimize = (e) => {
+  const handleOptimize = async (e) => {
     e.preventDefault();
     if (!subject.trim()) return;
     setOptimizing(true);
     setSuggestions([]);
     
-    // Mock API delay
-    setTimeout(() => {
-      setSuggestions([
-        { text: `🚀 ${subject} - Don't miss out!`, score: 92, type: 'Urgency' },
-        { text: `Quick question about ${subject.toLowerCase()}`, score: 88, type: 'Curiosity' },
-        { text: `Exclusive: ${subject} inside`, score: 85, type: 'Exclusive' },
-        { text: `Here's what you need to know about ${subject.toLowerCase()}`, score: 82, type: 'Informative' }
-      ]);
+    try {
+      const data = await aiApi.optimizeSubject(subject);
+      setSuggestions(data.suggestions || []);
+    } catch (err) {
+      console.error(err);
+      toast.error('Failed to optimize subject line.');
+    } finally {
       setOptimizing(false);
-    }, 1500);
+    }
   };
 
   const handleCopy = (text, idx) => {

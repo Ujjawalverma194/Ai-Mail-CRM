@@ -34,17 +34,18 @@ export default function ChatMessage({ message, isLast }) {
         {!isAi && <span className="chat-name">You</span>}
         
         <div className={"chat-bubble " + (isAi ? "bubble-ai" : "bubble-user")}>
-          {isAi ? (
-            <ReactMarkdown 
-              remarkPlugins={[remarkGfm]}
-              className="markdown-body"
-            >
-              {message.content}
-            </ReactMarkdown>
-          ) : (
-            <p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{message.content}</p>
-          )}
-        </div>
+  {isAi ? (
+    <div className="markdown-body">
+      <ReactMarkdown remarkPlugins={[remarkGfm]}>
+        {message.content}
+      </ReactMarkdown>
+    </div>
+  ) : (
+    <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>
+      {message.content}
+    </p>
+  )}
+</div>
 
         {/* Message Actions */}
         <div className="chat-actions">
