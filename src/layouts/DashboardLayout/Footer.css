@@ -1,0 +1,30 @@
+.dashboard-footer {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-16) var(--space-24);
+  border-top: 1px solid var(--border-divider);
+  background-color: var(--bg-main);
+  gap: var(--space-8);
+}
+
+@media (min-width: 768px) {
+  .dashboard-footer {
+    flex-direction: row;
+  }
+}
+
+.footer-links {
+  display: flex;
+  gap: var(--space-16);
+}
+
+.footer-links a {
+  color: var(--text-muted);
+  transition: color var(--transition-fast);
+}
+
+.footer-links a:hover {
+  color: var(--color-primary);
+}

@@ -1,0 +1,48 @@
+.page-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+.page-header-area {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+@media (min-width: 768px) {
+  .page-header-area {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.page-titles h1 {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--color-primary, #4f46e5);
+  letter-spacing: -0.025em;
+}
+
+.page-titles p {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--text-secondary, #4b5563);
+  font-weight: 400;
+}
+
+.page-actions {
+  display: flex;
+  gap: var(--space-12);
+  align-items: center;
+}
+
+.page-body {
+  flex: 1;
+}

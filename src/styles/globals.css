@@ -1,0 +1,44 @@
+/* ==========================================
+   GLOBAL ENTRY POINT
+   ========================================== */
+@import "./variables.css";
+@import "./reset.css";
+@import "./typography.css";
+@import "./animations.css";
+@import "./scrollbar.css";
+
+/* ==========================================
+   BASE & THEME UTILITIES
+   ========================================== */
+html {
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  /* Selection styling */
+  ::selection {
+    background-color: var(--color-selection);
+    color: inherit;
+  }
+}
+
+/* Custom Accessible Focus States globally applied to interactive elements */
+a:focus-visible, 
+button:focus-visible, 
+input:focus-visible, 
+textarea:focus-visible, 
+select:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: inherit; /* Inherits the element's radius */
+}
+
+/* Utility layout/spacing classes that tie to variables can be placed in component modules or globally here */
+.divider {
+  height: 1px;
+  background-color: var(--border-divider);
+  width: 100%;
+}
+
+/* Background utilities */
+.bg-main { background-color: var(--bg-main); }
+.bg-surface { background-color: var(--bg-surface); }
+.bg-card { background-color: var(--bg-card); }

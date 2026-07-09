@@ -1,0 +1,142 @@
+.template-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-divider);
+  border-radius: var(--radius-cards);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: box-shadow var(--transition-fast);
+}
+
+.template-card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.template-card-preview {
+  position: relative;
+  height: 200px;
+  background-color: #f3f4f6;
+  border-bottom: 1px solid var(--border-divider);
+}
+
+.template-card-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.template-card-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-16);
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+
+.template-card:hover .template-card-overlay {
+  opacity: 1;
+}
+
+.template-btn-primary {
+  background-color: var(--color-primary);
+  color: white;
+  border: none;
+  padding: 8px 24px;
+  border-radius: var(--radius-buttons);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.template-btn-primary:hover {
+  background-color: #1d4ed8;
+}
+
+.template-overlay-actions {
+  display: flex;
+  gap: var(--space-8);
+}
+
+.template-icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.2);
+  color: white;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.template-icon-btn:hover {
+  background-color: rgba(255, 255, 255, 0.4);
+}
+
+.template-favorite-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  color: #f59e0b;
+  background-color: white;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-sm);
+  z-index: 1; /* Stay above overlay normally, but overlay has higher z-index when hovered */
+}
+
+.template-card:hover .template-favorite-badge {
+  opacity: 0; /* Hide when overlay appears */
+}
+
+.template-card-info {
+  padding: var(--space-16);
+}
+
+.template-card-title {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--text-primary);
+  flex: 1;
+}
+
+.template-star-btn {
+  background: none;
+  border: none;
+  color: var(--border-divider);
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s;
+}
+
+.template-star-btn.active {
+  color: #f59e0b;
+}
+
+.template-star-btn:hover {
+  color: #f59e0b;
+}
+
+.template-card-usage {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}

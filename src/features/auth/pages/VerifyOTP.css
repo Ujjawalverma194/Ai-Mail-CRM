@@ -1,0 +1,25 @@
+@import './Login.css';
+
+.auth-icon-wrapper {
+  width: 48px;
+  height: 48px;
+  background-color: var(--color-primary-light);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto var(--space-8);
+  border: 4px solid rgba(37, 99, 235, 0.1);
+}
+
+.text-primary {
+  color: var(--color-primary);
+}
+
+.link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}

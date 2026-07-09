@@ -1,0 +1,23 @@
+.input-wrapper { display: flex; flex-direction: column; gap: var(--space-4); }
+.input-label { font-size: 0.875rem; font-weight: 500; color: var(--text-primary); }
+.input-container {
+  display: flex; align-items: center;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-inputs);
+  background-color: var(--bg-surface);
+  transition: all var(--transition-fast);
+}
+.input-container:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: var(--focus-ring);
+}
+.input-error { border-color: var(--color-danger); }
+.input-field {
+  flex: 1; padding: var(--space-8) var(--space-12);
+  background: transparent; border: none; outline: none;
+  color: var(--text-primary); width: 100%;
+}
+.input-prefix, .input-suffix { padding: 0 var(--space-12); color: var(--text-muted); display: flex; align-items: center; }
+.input-hint { font-size: 0.75rem; margin-top: 2px; }
+.text-danger { color: var(--color-danger); }
+.text-muted { color: var(--text-muted); }

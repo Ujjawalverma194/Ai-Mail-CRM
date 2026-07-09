@@ -1,0 +1,27 @@
+.modal-overlay {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100vh;
+  background-color: var(--bg-overlay);
+  display: flex; align-items: center; justify-content: center;
+  z-index: var(--z-modal);
+  padding: var(--space-16);
+}
+.modal-content {
+  background-color: var(--bg-surface);
+  border-radius: var(--radius-modal);
+  box-shadow: var(--shadow-xl);
+  width: 100%; max-height: 90vh;
+  display: flex; flex-direction: column;
+}
+.modal-sm { max-width: 400px; }
+.modal-md { max-width: 600px; }
+.modal-lg { max-width: 800px; }
+.modal-fullscreen { max-width: 100%; height: 100%; max-height: 100vh; border-radius: 0; }
+.modal-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: var(--space-16) var(--space-24);
+  border-bottom: 1px solid var(--border-divider);
+}
+.modal-header h3 { margin: 0; font-size: 1.25rem; }
+.modal-close { background: none; border: none; cursor: pointer; color: var(--text-muted); }
+.modal-close:hover { color: var(--text-primary); }
+.modal-body { padding: var(--space-24); overflow-y: auto; flex: 1; }

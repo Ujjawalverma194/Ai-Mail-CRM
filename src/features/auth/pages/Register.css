@@ -1,0 +1,4 @@
+/* Register shares the exact same classes from Login.css because it's rendering the same auth-form-wrapper. 
+   But to keep it robust and decoupled, we can import or mirror if necessary. 
+   For now, we just rely on standard scoped classes. */
+@import './Login.css';

@@ -1,0 +1,70 @@
+/* ==========================================
+   ANIMATIONS & TRANSITIONS
+   ========================================== */
+
+/* Fade Animations */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* Slide Animations */
+@keyframes slideInUp {
+  from { transform: translateY(var(--space-16)); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes slideInRight {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+/* Scale Animations */
+@keyframes scaleIn {
+  from { transform: scale(0.95); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* Classes mapping to animation tokens */
+.anim-fade-in {
+  animation: fadeIn var(--anim-duration-fade) ease-out forwards;
+}
+
+.anim-fade-out {
+  animation: fadeOut var(--anim-duration-fade) ease-in forwards;
+}
+
+.anim-slide-up {
+  animation: slideInUp var(--anim-duration-slide) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.anim-slide-right {
+  animation: slideInRight var(--anim-duration-slide) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.anim-scale-in {
+  animation: scaleIn var(--anim-duration-scale) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Transition utility classes */
+.transition-fast {
+  transition: all var(--transition-fast);
+}
+
+.transition-normal {
+  transition: all var(--transition-normal);
+}
+
+.transition-slow {
+  transition: all var(--transition-slow);
+}
+
+/* Stagger delay utilities */
+.delay-1 { animation-delay: var(--anim-stagger); }
+.delay-2 { animation-delay: calc(var(--anim-stagger) * 2); }
+.delay-3 { animation-delay: calc(var(--anim-stagger) * 3); }
