@@ -6,10 +6,13 @@ import Button from '../../../components/ui/Button';
 import Card from '../../../components/ui/Card';
 import Input from '../../../components/ui/Input';
 import TestConnectionModal from '../components/TestConnectionModal';
+import { smtpService } from '../services/smtpService';
+import { toast } from 'react-toastify';
 
 export default function ProviderForm() {
   const navigate = useNavigate();
   const [showTestModal, setShowTestModal] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [config, setConfig] = useState({
     name: '',
     provider: 'SendGrid',
@@ -19,16 +22,31 @@ export default function ProviderForm() {
     password: '',
     encryption: 'TLS',
     senderName: '',
-    senderEmail: ''
+    senderEmail: '',
+    id: ''
   });
 
   const handleChange = (e) => setConfig(p => ({...p, [e.target.name]: e.target.value }));
+
+  const handleSaveProvider = async () => {
+    try {
+      setSaving(true);
+      const created = await smtpService.createProvider(config);
+      setConfig((prev) => ({ ...prev, id: created.id }));
+      toast.success('SMTP provider saved');
+      navigate('/smtp/providers');
+    } catch (error) {
+      toast.error(error?.message || 'Failed to save provider');
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const headerActions = (
     <div style={{ display: 'flex', gap: 'var(--space-12)' }}>
       <Button variant="ghost" iconLeft={<ArrowLeft size={16} />} onClick={() => navigate('/smtp/providers')}>Cancel</Button>
       <Button variant="outline" iconLeft={<Activity size={16} />} onClick={() => setShowTestModal(true)}>Test Connection</Button>
-      <Button variant="primary" iconLeft={<Save size={16} />}>Save Provider</Button>
+      <Button variant="primary" iconLeft={<Save size={16} />} onClick={handleSaveProvider} loading={saving}>Save Provider</Button>
     </div>
   );
 

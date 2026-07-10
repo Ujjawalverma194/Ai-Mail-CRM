@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Users, Mail, MousePointerClick, CalendarClock, ExternalLink } from 'lucide-react';
+import { ArrowLeft, Users, Mail, MousePointerClick, CalendarClock, ExternalLink, Check } from 'lucide-react';
 import { campaignService } from '../services/campaignService';
 import PageWrapper from '../../../layouts/DashboardLayout/PageWrapper';
 import Card from '../../../components/ui/Card';

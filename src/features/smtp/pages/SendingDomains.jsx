@@ -55,7 +55,7 @@ export default function SendingDomains() {
       actions={
         <div style={{ display: 'flex', gap: 'var(--space-12)' }}>
           <Button variant="ghost" iconLeft={<ArrowLeft size={16} />} onClick={() => navigate('/smtp')}>Back</Button>
-          <Button variant="primary">Add Domain</Button>
+          <Button variant="primary" onClick={() => navigate('/smtp/providers/new')}>Add Domain</Button>
         </div>
       }
     >

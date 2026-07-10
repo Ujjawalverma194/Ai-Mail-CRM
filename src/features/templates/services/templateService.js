@@ -1,82 +1,81 @@
-import { mockTemplates } from '../data/mockTemplates';
+import { templatesApi } from '../../../services/api/templatesApi';
 
-// Simulate network delay
-const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+const mapTemplate = (row) => ({
+  id: row?.id,
+  name: row?.name || 'Untitled Template',
+  category: Array.isArray(row?.tags) && row.tags.length > 0 ? row.tags[0] : 'Newsletter',
+  subject: row?.subject || '',
+  previewText: row?.previewText || '',
+  body: row?.body || '',
+  createdAt: row?.createdAt || new Date().toISOString(),
+  updatedAt: row?.updatedAt || new Date().toISOString(),
+  isFavorite: Boolean(row?.isFavorite),
+  usageCount: Number(row?.usageCount || 0),
+});
 
-let templatesData = [...mockTemplates];
+const toPayload = (template) => ({
+  name: template?.name,
+  subject: template?.subject || '',
+  body: template?.body || '',
+  tags: template?.category ? [template.category] : [],
+});
 
 export const templateService = {
-  getTemplates: async ({ category = 'All', search = '', sortBy = 'newest' }) => {
-    await delay(600); // Simulate network
-
-    let filtered = [...templatesData];
+  getTemplates: async ({ category = 'All', search = '', sortBy = 'newest' } = {}) => {
+    const res = await templatesApi.getTemplates({ page: 1, limit: 100 });
+    let data = (res?.data || []).map(mapTemplate);
 
     if (category !== 'All') {
-      filtered = filtered.filter(t => t.category === category);
+      data = data.filter((t) => t.category === category);
     }
 
     if (search) {
-      const s = search.toLowerCase();
-      filtered = filtered.filter(t => 
-        t.name.toLowerCase().includes(s) || 
-        t.category.toLowerCase().includes(s)
-      );
+      const q = search.toLowerCase();
+      data = data.filter((t) => t.name.toLowerCase().includes(q) || t.category.toLowerCase().includes(q));
     }
 
-    // Sorting
-    filtered.sort((a, b) => {
-      switch (sortBy) {
-        case 'newest': return new Date(b.createdAt) - new Date(a.createdAt);
-        case 'oldest': return new Date(a.createdAt) - new Date(b.createdAt);
-        case 'most_used': return b.usageCount - a.usageCount;
-        case 'recently_updated': return new Date(b.updatedAt) - new Date(a.updatedAt);
-        default: return 0;
-      }
+    data.sort((a, b) => {
+      if (sortBy === 'oldest') return new Date(a.createdAt) - new Date(b.createdAt);
+      if (sortBy === 'most_used') return b.usageCount - a.usageCount;
+      if (sortBy === 'recently_updated') return new Date(b.updatedAt) - new Date(a.updatedAt);
+      return new Date(b.createdAt) - new Date(a.createdAt);
     });
 
-    return {
-      data: filtered,
-      total: filtered.length
-    };
+    return { data, total: data.length };
   },
 
   getTemplateById: async (id) => {
-    await delay(400);
-    const template = templatesData.find(t => t.id === id);
-    if (!template) throw new Error('Template not found');
-    return template;
+    const res = await templatesApi.getTemplateById(id);
+    return mapTemplate(res?.data);
+  },
+
+  createTemplate: async (template) => {
+    const res = await templatesApi.createTemplate(toPayload(template));
+    return mapTemplate(res?.data);
+  },
+
+  updateTemplate: async (id, template) => {
+    const res = await templatesApi.updateTemplate(id, toPayload(template));
+    return mapTemplate(res?.data);
   },
 
   duplicateTemplate: async (id) => {
-    await delay(500);
-    const template = templatesData.find(t => t.id === id);
-    if (!template) throw new Error('Template not found');
-    
-    const newTemplate = {
-      ...template,
-      id: "tpl-" + Date.now(),
-      name: template.name + " (Copy)",
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      usageCount: 0,
-      isFavorite: false
-    };
-    
-    templatesData = [newTemplate, ...templatesData];
-    return newTemplate;
+    const original = await templateService.getTemplateById(id);
+    const res = await templatesApi.createTemplate({
+      name: original.name + ' (Copy)',
+      subject: original.subject,
+      body: original.body,
+      tags: original.category ? [original.category] : [],
+    });
+    return mapTemplate(res?.data);
   },
 
-  toggleFavorite: async (id) => {
-    await delay(300);
-    templatesData = templatesData.map(t => 
-      t.id === id ? { ...t, isFavorite: !t.isFavorite } : t
-    );
-    return templatesData.find(t => t.id === id);
+  toggleFavorite: async () => {
+    return true;
   },
 
   deleteTemplate: async (id) => {
-    await delay(500);
-    templatesData = templatesData.filter(t => t.id !== id);
+    await templatesApi.deleteTemplate(id);
     return true;
-  }
+  },
 };

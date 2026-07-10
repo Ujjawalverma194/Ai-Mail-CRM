@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Plus } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
 import PageWrapper from '../../../layouts/DashboardLayout/PageWrapper';
 import Button from '../../../components/ui/Button';
 
@@ -14,6 +15,7 @@ import ActivityTimeline from '../components/ActivityTimeline';
 import './Dashboard.css';
 
 export default function Dashboard() {
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -29,7 +31,7 @@ export default function Dashboard() {
       title="Overview" 
       subtitle="Welcome back, John. Here's what's happening today."
       actions={
-        <Button variant="primary" iconLeft={<Plus size={16} />}>
+        <Button variant="primary" iconLeft={<Plus size={16} />} onClick={() => navigate('/campaigns/create')}>
           Create Campaign
         </Button>
       }

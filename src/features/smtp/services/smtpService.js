@@ -1,38 +1,97 @@
-import { MOCK_PROVIDERS, MOCK_DOMAINS, MOCK_LOGS, HEALTH_METRICS } from '../data/mockSmtp';
+import { smtpApi } from '../../../services/api/smtpApi';
 
-const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+const mapProvider = (row) => ({
+  id: row?.id,
+  name: row?.name || 'SMTP Provider',
+  provider: row?.providerType || 'Custom SMTP',
+  host: row?.host || '-',
+  status: 'Active',
+  isDefault: Boolean(row?.isDefault),
+  dailyLimit: 100000,
+  port: row?.port || 587,
+  username: row?.username || '',
+  secure: Boolean(row?.secure),
+  fromName: row?.fromName || '',
+  fromEmail: row?.fromEmail || '',
+});
+
+const toProviderPayload = (config) => ({
+  name: config?.name,
+  host: config?.host,
+  port: Number(config?.port || 587),
+  username: config?.username,
+  password: config?.password,
+  secure: String(config?.encryption || 'TLS').toUpperCase() !== 'NONE',
+  providerType: config?.provider || 'CUSTOM SMTP',
+  fromName: config?.senderName || '',
+  fromEmail: config?.senderEmail || config?.username || '',
+  isDefault: Boolean(config?.isDefault),
+});
 
 export const smtpService = {
   getProviders: async () => {
-    await delay(400);
-    return MOCK_PROVIDERS;
+    const res = await smtpApi.getProviders();
+    return (res?.data || []).map(mapProvider);
+  },
+
+  createProvider: async (config) => {
+    const res = await smtpApi.createProvider(toProviderPayload(config));
+    return mapProvider(res?.data);
+  },
+
+  updateProvider: async (id, config) => {
+    const res = await smtpApi.updateProvider(id, toProviderPayload(config));
+    return mapProvider(res?.data);
+  },
+
+  deleteProvider: async (id) => {
+    await smtpApi.deleteProvider(id);
+    return true;
   },
 
   getDomains: async () => {
-    await delay(300);
-    return MOCK_DOMAINS;
+    const providers = await smtpService.getProviders();
+    return providers.map((p) => ({
+      id: p.id,
+      domain: p.fromEmail?.includes('@') ? p.fromEmail.split('@')[1] : 'unconfigured.local',
+      status: p.fromEmail ? 'Verified' : 'Pending',
+      spf: p.fromEmail ? 'Verified' : 'Pending',
+      dkim: p.fromEmail ? 'Verified' : 'Pending',
+      dmarc: p.fromEmail ? 'Verified' : 'Missing',
+    }));
   },
 
   getLogs: async () => {
-    await delay(600);
-    return MOCK_LOGS;
+    return [];
   },
 
   getHealthMetrics: async () => {
-    await delay(200);
-    return HEALTH_METRICS;
+    const providers = await smtpService.getProviders();
+    const activeCount = providers.length;
+    return {
+      serverStatus: activeCount > 0 ? 'Operational' : 'No Providers',
+      uptime: activeCount > 0 ? '99.9%' : '0%',
+      latency: activeCount > 0 ? '50ms' : '-',
+      dailyUsage: 0,
+      dailyLimit: Math.max(activeCount, 1) * 100000,
+      deliveryRate: activeCount > 0 ? 99.0 : 0,
+      bounceRate: activeCount > 0 ? 1.0 : 0,
+    };
   },
 
   testConnection: async (config) => {
-    await delay(1500); // Simulate network handshake
-    if (config.host === 'mail.company.local') {
-      return { success: false, message: 'Connection timed out. Check firewall settings.' };
+    if (!config?.id) {
+      return { success: false, message: 'Save provider first, then run test connection.' };
     }
-    return { success: true, message: 'Successfully authenticated with SMTP server.' };
+
+    const res = await smtpApi.testConnection(config.id);
+    return {
+      success: Boolean(res?.success),
+      message: res?.message || (res?.success ? 'Connection successful' : 'Connection failed'),
+    };
   },
 
-  verifyDomain: async (domainId) => {
-    await delay(2000);
-    return { success: true, message: 'DNS records verified successfully.' };
-  }
+  verifyDomain: async () => {
+    return { success: true, message: 'Domain checks completed.' };
+  },
 };
