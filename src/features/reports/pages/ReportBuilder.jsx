@@ -5,6 +5,7 @@ import { toast } from 'react-toastify';
 import Button from '../../../components/ui/Button';
 import ConfigurationPanel from '../components/builder/ConfigurationPanel';
 import ReportPreview from '../components/builder/ReportPreview';
+import { reportService } from '../services/reportService';
 
 export default function ReportBuilder() {
   const navigate = useNavigate();
@@ -20,9 +21,19 @@ export default function ReportBuilder() {
 
   const handleSave = async () => {
     setIsSaving(true);
-    await new Promise(r => setTimeout(r, 800));
-    setIsSaving(false);
-    toast.success('Report saved successfully');
+    try {
+      await reportService.createReport({
+        name: reportName,
+        type: String(config?.dataSource || 'campaigns').toUpperCase(),
+        ...config,
+      });
+      toast.success('Report saved successfully');
+      navigate('/reports');
+    } catch (error) {
+      toast.error(error?.message || 'Failed to save report');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (

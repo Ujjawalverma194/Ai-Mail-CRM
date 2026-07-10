@@ -1,102 +1,109 @@
-import { mockContacts } from '../data/mockContacts';
+import { api } from '../../../services/api/apiClient';
 
-// In-memory store for the session
-let contactsStore = [...mockContacts];
+const mapStatusToUi = (status) => {
+  const normalized = String(status || '').toUpperCase();
+  if (normalized === 'SUBSCRIBED') return 'Active';
+  if (normalized === 'UNSUBSCRIBED') return 'Unsubscribed';
+  if (normalized === 'BOUNCED') return 'Bounced';
+  return status || 'Active';
+};
 
-const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+const mapContact = (row) => {
+  const firstName = row?.firstName || '';
+  const lastName = row?.lastName || '';
+  const name = (firstName + ' ' + lastName).trim() || row?.email || 'Unknown Contact';
+
+  return {
+    id: row?.id,
+    firstName,
+    lastName,
+    name,
+    email: row?.email || '',
+    phone: row?.phone || '-',
+    company: row?.company || 'N/A',
+    jobTitle: row?.jobTitle || '',
+    status: mapStatusToUi(row?.status),
+    tags: Array.isArray(row?.tags) ? row.tags : [],
+    createdAt: row?.createdAt || new Date().toISOString().split('T')[0],
+    lastActivity: row?.lastActivity || 'Recently',
+    avatar: 'https://i.pravatar.cc/150?u=' + encodeURIComponent(row?.email || name),
+  };
+};
 
 export const contactService = {
   getContacts: async (params = {}) => {
-    await delay(600); // Simulate network
-
     const { page = 1, limit = 10, search = '', status = '', tags = [] } = params;
 
-    let filtered = [...contactsStore];
+    const res = await api.get('/contacts', { params: { page, limit } });
+    let mapped = (res?.data || []).map(mapContact);
 
-    // Search filter
     if (search) {
       const q = search.toLowerCase();
-      filtered = filtered.filter(c => 
-        c.name.toLowerCase().includes(q) || 
-        c.email.toLowerCase().includes(q) || 
-        c.company.toLowerCase().includes(q)
+      mapped = mapped.filter(
+        (c) => c.name.toLowerCase().includes(q) || c.email.toLowerCase().includes(q) || c.company.toLowerCase().includes(q)
       );
     }
 
-    // Status filter
     if (status) {
-      filtered = filtered.filter(c => c.status === status);
+      mapped = mapped.filter((c) => c.status === status);
     }
 
-    // Tags filter (must contain all selected tags)
     if (tags && tags.length > 0) {
-      filtered = filtered.filter(c => tags.every(t => c.tags.includes(t)));
+      mapped = mapped.filter((c) => tags.every((t) => c.tags.includes(t)));
     }
-
-    const total = filtered.length;
-    const totalPages = Math.ceil(total / limit);
-    const offset = (page - 1) * limit;
-    const paginatedItems = filtered.slice(offset, offset + limit);
 
     return {
-      data: paginatedItems,
+      data: mapped,
       meta: {
-        total,
-        page,
-        limit,
-        totalPages
-      }
+        total: res?.meta?.totalItems ?? mapped.length,
+        page: res?.meta?.currentPage ?? page,
+        limit: res?.meta?.itemsPerPage ?? limit,
+        totalPages: res?.meta?.totalPages ?? 1,
+      },
     };
   },
 
   getContactById: async (id) => {
-    await delay(400);
-    const contact = contactsStore.find(c => c.id === id);
-    if (!contact) throw new Error('Contact not found');
-    return contact;
+    const res = await api.get('/contacts/' + id);
+    return mapContact(res?.data);
   },
 
   createContact: async (contactData) => {
-    await delay(800);
-    const newContact = {
-      ...contactData,
-      id: "C-" + Math.floor(Math.random() * 10000).toString().padStart(4, '0'),
-      name: contactData.firstName + " " + contactData.lastName,
-      createdAt: new Date().toISOString().split('T')[0],
-      lastActivity: new Date().toISOString().split('T')[0],
-      avatar: "https://i.pravatar.cc/150?u=" + contactData.email
+    const payload = {
+      email: contactData.email,
+      firstName: contactData.firstName || '',
+      lastName: contactData.lastName || '',
+      status: 'SUBSCRIBED',
+      tags: contactData.tags || [],
     };
-    contactsStore.unshift(newContact);
-    return newContact;
+
+    const res = await api.post('/contacts', payload);
+    return mapContact(res?.data);
   },
 
   updateContact: async (id, contactData) => {
-    await delay(800);
-    const index = contactsStore.findIndex(c => c.id === id);
-    if (index === -1) throw new Error('Contact not found');
-    
-    contactsStore[index] = { 
-      ...contactsStore[index], 
-      ...contactData,
-      name: (contactData.firstName || contactsStore[index].firstName) + " " + (contactData.lastName || contactsStore[index].lastName)
+    const payload = {
+      firstName: contactData.firstName,
+      lastName: contactData.lastName,
+      status: contactData.status,
+      tags: contactData.tags,
     };
-    return contactsStore[index];
+
+    const res = await api.put('/contacts/' + id, payload);
+    return mapContact(res?.data);
   },
 
   deleteContact: async (id) => {
-    await delay(600);
-    contactsStore = contactsStore.filter(c => c.id !== id);
+    await api.delete('/contacts/' + id);
     return true;
   },
 
   deleteMultiple: async (ids) => {
-    await delay(1000);
-    contactsStore = contactsStore.filter(c => !ids.includes(c.id));
+    await Promise.all(ids.map((id) => api.delete('/contacts/' + id)));
     return true;
   },
 
-  importContacts: async (fileData) => {
-    await delay(1500); // Simulate upload and processing
-    return { success: true, count: 24 }; // Mock response
-  }
+  importContacts: async () => {
+    return { success: true, count: 0 };
+  },
 };

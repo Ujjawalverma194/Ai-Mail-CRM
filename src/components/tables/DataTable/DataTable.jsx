@@ -1,6 +1,16 @@
 import React from 'react';
 import './DataTable.css';
 
+const getHeader = (col) => col.header ?? col.label ?? '';
+
+const getCellValue = (col, row) => {
+  if (typeof col.cell === 'function') return col.cell(row);
+  if (typeof col.render === 'function') return col.render(row);
+  if (col.accessorKey) return row[col.accessorKey];
+  if (col.key) return row[col.key];
+  return null;
+};
+
 const DataTable = ({ columns, data, loading }) => {
   if (loading) {
     return (
@@ -9,7 +19,7 @@ const DataTable = ({ columns, data, loading }) => {
           <thead>
             <tr>
               {columns.map((col, i) => (
-                <th key={i}>{col.header}</th>
+                <th key={i}>{getHeader(col)}</th>
               ))}
             </tr>
           </thead>
@@ -35,7 +45,7 @@ const DataTable = ({ columns, data, loading }) => {
         <thead>
           <tr>
             {columns.map((col, i) => (
-              <th key={i}>{col.header}</th>
+              <th key={i}>{getHeader(col)}</th>
             ))}
           </tr>
         </thead>
@@ -50,9 +60,7 @@ const DataTable = ({ columns, data, loading }) => {
             data.map((row, rowIndex) => (
               <tr key={rowIndex}>
                 {columns.map((col, colIndex) => (
-                  <td key={colIndex}>
-                    {col.cell ? col.cell(row) : row[col.accessorKey]}
-                  </td>
+                  <td key={colIndex}>{getCellValue(col, row)}</td>
                 ))}
               </tr>
             ))

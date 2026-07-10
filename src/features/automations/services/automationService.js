@@ -1,55 +1,88 @@
-import { mockAutomations, mockTemplates } from '../data/mockAutomations';
+import { automationApi } from '../../../services/api/automationApi';
+import { mockTemplates } from '../data/mockAutomations';
 
-const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+const mapStatusToUi = (status) => {
+  const normalized = String(status || '').toUpperCase();
+  if (normalized === 'ACTIVE') return 'Active';
+  if (normalized === 'PAUSED') return 'Paused';
+  return 'Draft';
+};
 
-let automationsData = [...mockAutomations];
+const mapStatusToApi = (status) => {
+  const normalized = String(status || '').toUpperCase();
+  if (normalized === 'ACTIVE') return 'ACTIVE';
+  if (normalized === 'PAUSED') return 'PAUSED';
+  return 'DRAFT';
+};
+
+const mapAutomation = (row) => ({
+  id: row?.id,
+  name: row?.name || 'Untitled Automation',
+  status: mapStatusToUi(row?.status),
+  trigger: row?.triggerType || 'Manual',
+  enrolledContacts: Number(row?.config?.enrolledContacts || 0),
+  totalRuns: Number(row?.config?.totalRuns || 0),
+  updatedAt: row?.updatedAt || new Date().toISOString(),
+  createdAt: row?.createdAt || new Date().toISOString(),
+  config: row?.config || {},
+});
 
 export const automationService = {
-  getAutomations: async ({ search = '', status = 'All' }) => {
-    await delay(600);
-
-    let filtered = [...automationsData];
+  getAutomations: async ({ search = '', status = 'All' } = {}) => {
+    const res = await automationApi.getAutomations({ page: 1, limit: 100 });
+    let data = (res?.data || []).map(mapAutomation);
 
     if (status !== 'All') {
-      filtered = filtered.filter(a => a.status === status);
+      data = data.filter((a) => a.status === status);
     }
 
     if (search) {
-      const s = search.toLowerCase();
-      filtered = filtered.filter(a => a.name.toLowerCase().includes(s) || a.trigger.toLowerCase().includes(s));
+      const q = search.toLowerCase();
+      data = data.filter((a) => a.name.toLowerCase().includes(q) || a.trigger.toLowerCase().includes(q));
     }
 
-    filtered.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
-
-    return { data: filtered, total: filtered.length };
+    data.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+    return { data, total: data.length };
   },
 
   getTemplates: async () => {
-    await delay(400);
     return mockTemplates;
   },
 
   getAutomationById: async (id) => {
-    await delay(500);
-    const wf = automationsData.find(a => a.id === id);
-    if (!wf) throw new Error('Automation not found');
-    return wf;
+    const res = await automationApi.getAutomationById(id);
+    return mapAutomation(res?.data);
+  },
+
+  createAutomation: async (payload) => {
+    const res = await automationApi.createAutomation({
+      name: payload?.name,
+      status: mapStatusToApi(payload?.status),
+      triggerType: payload?.triggerType || 'MANUAL',
+      config: payload?.config || {},
+    });
+    return mapAutomation(res?.data);
+  },
+
+  updateAutomation: async (id, payload) => {
+    const res = await automationApi.updateAutomation(id, {
+      name: payload?.name,
+      status: mapStatusToApi(payload?.status),
+      triggerType: payload?.triggerType,
+      config: payload?.config,
+    });
+    return mapAutomation(res?.data);
   },
 
   toggleStatus: async (id) => {
-    await delay(400);
-    automationsData = automationsData.map(a => {
-      if (a.id === id) {
-        return { ...a, status: a.status === 'Active' ? 'Paused' : 'Active' };
-      }
-      return a;
-    });
-    return automationsData.find(a => a.id === id);
+    const current = await automationService.getAutomationById(id);
+    const nextStatus = current.status === 'Active' ? 'PAUSED' : 'ACTIVE';
+    const res = await automationApi.updateAutomation(id, { status: nextStatus });
+    return mapAutomation(res?.data);
   },
 
   deleteAutomation: async (id) => {
-    await delay(600);
-    automationsData = automationsData.filter(a => a.id !== id);
+    await automationApi.deleteAutomation(id);
     return true;
-  }
+  },
 };

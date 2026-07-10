@@ -25,3 +25,7 @@ dist-ssr
 .env
 *.env
 backend/.env
+**/__pycache__/
+*.py[cod]
+test_backend.db
+backend/test_backend.db

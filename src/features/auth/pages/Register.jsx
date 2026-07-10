@@ -5,6 +5,7 @@ import { toast } from 'react-toastify';
 import { motion } from 'framer-motion';
 import Input from '../../../components/ui/Input';
 import Button from '../../../components/ui/Button';
+import { authApi } from '../../../services/api/authApi';
 import './Register.css'; // Will share some styles with login later, but keep separate for modularity
 
 export default function Register() {
@@ -21,7 +22,7 @@ export default function Register() {
 
   const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
 
@@ -37,13 +38,32 @@ export default function Register() {
     }
 
     setIsSubmitting(true);
-    
-    // Simulate API Call
-    setTimeout(() => {
+
+    try {
+      const [firstName, ...rest] = name.trim().split(' ');
+      const lastName = rest.join(' ') || 'User';
+
+      const response = await authApi.register({
+        email,
+        password,
+        firstName,
+        lastName,
+      });
+
+      const otp = response?.data?.otp;
+      if (otp) {
+        toast.info(`OTP for testing: ${otp}`, { position: 'top-right', autoClose: 7000 });
+      }
+
       setIsSubmitting(false);
       toast.success('Account created successfully!', { position: 'top-right' });
       navigate('/login');
-    }, 1000);
+    } catch (err) {
+      const message = err?.message || 'Signup failed. Please try again.';
+      setError(message);
+      toast.error(message, { position: 'top-right' });
+      setIsSubmitting(false);
+    }
   };
 
   return (

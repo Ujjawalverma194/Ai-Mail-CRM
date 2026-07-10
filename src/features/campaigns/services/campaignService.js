@@ -1,106 +1,142 @@
-import { mockCampaigns } from '../data/mockCampaigns';
+import { api } from '../../../services/api/apiClient';
 
-// In-memory store for the session
-let campaignsStore = [...mockCampaigns];
+const mapStatusToUi = (status) => {
+  const normalized = String(status || '').toUpperCase();
+  if (normalized === 'DRAFT') return 'Draft';
+  if (normalized === 'SCHEDULED') return 'Scheduled';
+  if (normalized === 'SENDING') return 'Running';
+  if (normalized === 'SENT') return 'Completed';
+  if (normalized === 'PARTIAL') return 'Running';
+  if (normalized === 'PAUSED') return 'Paused';
+  if (normalized === 'ARCHIVED') return 'Archived';
+  return status || 'Draft';
+};
 
-const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+const mapStatusToApi = (status) => {
+  const normalized = String(status || '').toUpperCase();
+  if (normalized === 'DRAFT') return 'DRAFT';
+  if (normalized === 'SCHEDULED') return 'SCHEDULED';
+  if (normalized === 'RUNNING') return 'SENDING';
+  if (normalized === 'COMPLETED') return 'SENT';
+  if (normalized === 'PAUSED') return 'PAUSED';
+  if (normalized === 'ARCHIVED') return 'ARCHIVED';
+  return 'DRAFT';
+};
+
+const mapCampaign = (row) => {
+  const sent = Number(row?.sentCount || 0);
+  const opens = Number(row?.openCount || 0);
+  const clicks = Number(row?.clickCount || 0);
+
+  const openRate = sent > 0 ? Math.round((opens / sent) * 1000) / 10 : 0;
+  const clickRate = sent > 0 ? Math.round((clicks / sent) * 1000) / 10 : 0;
+
+  return {
+    id: row?.id,
+    name: row?.name || 'Untitled Campaign',
+    subject: row?.subject || '',
+    status: mapStatusToUi(row?.status),
+    audience: 'All Contacts',
+    audienceSize: sent,
+    emailsSent: sent,
+    openRate,
+    clickRate,
+    owner: 'Current User',
+    createdAt: new Date().toISOString(),
+    scheduledDate: null,
+  };
+};
 
 export const campaignService = {
   getCampaigns: async (params = {}) => {
-    await delay(600); // Simulate network
-
     const { page = 1, limit = 10, search = '', status = 'All' } = params;
 
-    let filtered = [...campaignsStore];
+    const res = await api.get('/campaigns', { params: { page, limit } });
+    let mapped = (res?.data || []).map(mapCampaign);
 
-    // Status filter
     if (status && status !== 'All') {
-      filtered = filtered.filter(c => c.status === status);
+      mapped = mapped.filter((c) => c.status === status);
     }
 
-    // Search filter
     if (search) {
       const q = search.toLowerCase();
-      filtered = filtered.filter(c => c.name.toLowerCase().includes(q));
+      mapped = mapped.filter((c) => c.name.toLowerCase().includes(q));
     }
 
-    const total = filtered.length;
-    const totalPages = Math.ceil(total / limit);
-    const offset = (page - 1) * limit;
-    const paginatedItems = filtered.slice(offset, offset + limit);
-
     return {
-      data: paginatedItems,
-      meta: { total, page, limit, totalPages }
+      data: mapped,
+      meta: {
+        total: res?.meta?.totalItems ?? mapped.length,
+        page: res?.meta?.currentPage ?? page,
+        limit: res?.meta?.itemsPerPage ?? limit,
+        totalPages: res?.meta?.totalPages ?? 1,
+      },
     };
   },
 
   getCampaignById: async (id) => {
-    await delay(400);
-    const campaign = campaignsStore.find(c => c.id === id);
-    if (!campaign) throw new Error('Campaign not found');
-    return campaign;
+    const res = await api.get('/campaigns/' + id);
+    return mapCampaign(res?.data);
   },
 
   createCampaign: async (campaignData) => {
-    await delay(800);
-    const newCampaign = {
-      ...campaignData,
-      id: "CAMP-" + Math.floor(Math.random() * 10000).toString().padStart(4, '0'),
-      emailsSent: 0,
-      openRate: 0,
-      clickRate: 0,
-      createdAt: new Date().toISOString(),
-      owner: "Current User"
+    const payload = {
+      name: campaignData.name,
+      subject: campaignData.subject || '',
+      content: campaignData.content || '<p>Email content</p>',
+      status: mapStatusToApi(campaignData.status),
+      smtpProviderId: campaignData.smtpProviderId,
     };
-    campaignsStore.unshift(newCampaign);
-    return newCampaign;
+
+    const res = await api.post('/campaigns', payload);
+    return mapCampaign(res?.data);
   },
 
   updateCampaign: async (id, campaignData) => {
-    await delay(600);
-    const index = campaignsStore.findIndex(c => c.id === id);
-    if (index === -1) throw new Error('Campaign not found');
-    
-    campaignsStore[index] = { ...campaignsStore[index], ...campaignData };
-    return campaignsStore[index];
+    const payload = {
+      name: campaignData.name,
+      subject: campaignData.subject,
+      content: campaignData.content,
+      status: mapStatusToApi(campaignData.status),
+      smtpProviderId: campaignData.smtpProviderId,
+    };
+
+    const res = await api.put('/campaigns/' + id, payload);
+    return mapCampaign(res?.data);
   },
 
   duplicateCampaign: async (id) => {
-    await delay(800);
-    const original = campaignsStore.find(c => c.id === id);
-    if (!original) throw new Error('Campaign not found');
+    const original = await api.get('/campaigns/' + id);
+    const row = original?.data || {};
 
-    const duplicate = {
-      ...original,
-      id: "CAMP-" + Math.floor(Math.random() * 10000).toString().padStart(4, '0'),
-      name: original.name + " (Copy)",
-      status: "Draft",
-      emailsSent: 0,
-      openRate: 0,
-      clickRate: 0,
-      createdAt: new Date().toISOString(),
-      scheduledDate: null
+    const copyPayload = {
+      name: (row.name || 'Untitled Campaign') + ' (Copy)',
+      subject: row.subject || '',
+      content: row.content || '',
+      status: 'DRAFT',
+      smtpProviderId: row.smtpProviderId,
     };
-    campaignsStore.unshift(duplicate);
-    return duplicate;
+
+    const res = await api.post('/campaigns', copyPayload);
+    return mapCampaign(res?.data);
   },
 
   deleteCampaign: async (id) => {
-    await delay(600);
-    campaignsStore = campaignsStore.filter(c => c.id !== id);
+    await api.delete('/campaigns/' + id);
     return true;
   },
 
   bulkAction: async (ids, action) => {
-    await delay(1000);
     if (action === 'delete') {
-      campaignsStore = campaignsStore.filter(c => !ids.includes(c.id));
-    } else if (action === 'archive') {
-      campaignsStore = campaignsStore.map(c => 
-        ids.includes(c.id) ? { ...c, status: 'Archived' } : c
-      );
+      await Promise.all(ids.map((id) => api.delete('/campaigns/' + id)));
+      return true;
     }
+
+    if (action === 'archive') {
+      await Promise.all(ids.map((id) => api.put('/campaigns/' + id, { status: 'ARCHIVED' })));
+      return true;
+    }
+
     return true;
-  }
+  },
 };

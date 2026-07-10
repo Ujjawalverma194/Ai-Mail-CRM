@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import Button from '../../../components/ui/Button';
 import Canvas from '../components/builder/Canvas';
 import { toast } from 'react-toastify';
+import { automationService } from '../services/automationService';
 
 export default function AutomationBuilder() {
   const navigate = useNavigate();
@@ -12,10 +13,20 @@ export default function AutomationBuilder() {
 
   const handleSave = async () => {
     setIsSaving(true);
-    // Simulate save delay
-    await new Promise(r => setTimeout(r, 800));
-    setIsSaving(false);
-    toast.success('Automation saved successfully');
+    try {
+      await automationService.createAutomation({
+        name: workflowName,
+        status: 'Draft',
+        triggerType: 'MANUAL',
+        config: {},
+      });
+      toast.success('Automation saved successfully');
+      navigate('/automations');
+    } catch (error) {
+      toast.error(error?.message || 'Failed to save automation');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (

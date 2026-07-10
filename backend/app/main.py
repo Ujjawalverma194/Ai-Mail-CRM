@@ -1,67 +1,65 @@
-import os
 import uvicorn
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
 
-from app.schemas.ai import (
-    SpamAnalysisRequest,
-    SpamAnalysisResponse,
-    SubjectOptimizationRequest,
-    SubjectOptimizationResponse,
-    EmailGenerationRequest
+from app.core.config import settings
+from app.db.session import Base, engine
+from app import models  # noqa: F401
+from app.routers import (
+    ai,
+    analytics,
+    auth,
+    automations,
+    campaigns,
+    contacts,
+    notifications,
+    reports,
+    settings as settings_router,
+    smtp,
+    templates,
+    users,
 )
-from app.services.ai_service import (
-    optimize_subject_line,
-    analyze_email_spam,
-    stream_email_generation
-)
+
 
 app = FastAPI(
-    title="Enterprise AI Mailing CRM - Backend AI Suite",
-    version="1.0.0",
-    docs_url="/api/v1/docs",
-    openapi_url="/api/v1/openapi.json"
+    title="Enterprise AI Mailing CRM - Backend API",
+    version="2.0.0",
+    docs_url=f"{settings.API_PREFIX}/docs",
+    openapi_url=f"{settings.API_PREFIX}/openapi.json",
 )
 
-# CORS configuration
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # For local development. Restrict in production.
+    allow_origins=[origin.strip() for origin in settings.CORS_ORIGINS.split(",")],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-@app.post("/api/v1/ai/optimize-subject", response_model=SubjectOptimizationResponse)
-async def api_optimize_subject(payload: SubjectOptimizationRequest):
-    try:
-        return optimize_subject_line(payload.subject)
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
 
-@app.post("/api/v1/ai/analyze-spam", response_model=SpamAnalysisResponse)
-async def api_analyze_spam(payload: SpamAnalysisRequest):
-    try:
-        return analyze_email_spam(payload.content)
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+@app.on_event("startup")
+def on_startup() -> None:
+    Base.metadata.create_all(bind=engine)
 
-@app.post("/api/v1/ai/generate-email")
-async def api_generate_email(payload: EmailGenerationRequest):
-    try:
-        def event_generator():
-            for chunk in stream_email_generation(payload.prompt, payload.tone, payload.length):
-                yield chunk
-        return StreamingResponse(event_generator(), media_type="text/event-stream")
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+
+app.include_router(auth.router, prefix=settings.API_PREFIX)
+app.include_router(users.router, prefix=settings.API_PREFIX)
+app.include_router(contacts.router, prefix=settings.API_PREFIX)
+app.include_router(campaigns.router, prefix=settings.API_PREFIX)
+app.include_router(templates.router, prefix=settings.API_PREFIX)
+app.include_router(smtp.router, prefix=settings.API_PREFIX)
+app.include_router(settings_router.router, prefix=settings.API_PREFIX)
+app.include_router(analytics.router, prefix=settings.API_PREFIX)
+app.include_router(reports.router, prefix=settings.API_PREFIX)
+app.include_router(automations.router, prefix=settings.API_PREFIX)
+app.include_router(notifications.router, prefix=settings.API_PREFIX)
+app.include_router(ai.router, prefix=settings.API_PREFIX)
+
 
 @app.get("/health")
-async def health_check():
+def health_check():
     return {"status": "healthy"}
 
+
 if __name__ == "__main__":
-    port = int(os.getenv("PORT", 8000))
-    host = os.getenv("HOST", "127.0.0.1")
-    uvicorn.run("app.main:app", host=host, port=port, reload=True)
+    uvicorn.run("app.main:app", host=settings.HOST, port=settings.PORT, reload=True)

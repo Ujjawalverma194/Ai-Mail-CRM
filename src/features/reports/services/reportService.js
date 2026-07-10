@@ -1,52 +1,75 @@
-import { mockReports, mockScheduledReports, generatePreviewData } from '../data/mockReports';
+import { reportsApi } from '../../../services/api/reportsApi';
+import { generatePreviewData } from '../data/mockReports';
 
-const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+const mapTypeToCategory = (type) => {
+  const t = String(type || '').toUpperCase();
+  if (t === 'CAMPAIGN') return 'Campaign Performance';
+  if (t === 'AUDIENCE') return 'Audience Growth';
+  if (t === 'DELIVERABILITY') return 'Deliverability';
+  if (t === 'AUTOMATION') return 'Automation Performance';
+  if (t === 'REVENUE') return 'Revenue & ROI';
+  return 'Campaign Performance';
+};
 
-let reportsData = [...mockReports];
-let scheduledData = [...mockScheduledReports];
+const mapReport = (row) => ({
+  id: row?.id,
+  name: row?.name || 'Untitled Report',
+  category: mapTypeToCategory(row?.type),
+  author: row?.author || 'System',
+  createdAt: row?.createdAt || new Date().toISOString(),
+  isFavorite: Boolean(row?.isFavorite),
+  isScheduled: Boolean(row?.isScheduled),
+  type: row?.type?.toLowerCase?.() || 'bar',
+});
 
 export const reportService = {
-  getReports: async ({ category = 'All', search = '' }) => {
-    await delay(500);
-
-    let filtered = [...reportsData];
+  getReports: async ({ category = 'All', search = '' } = {}) => {
+    const res = await reportsApi.getReports({ page: 1, limit: 100 });
+    let data = (res?.data || []).map(mapReport);
 
     if (category !== 'All') {
-      filtered = filtered.filter(r => r.category === category);
+      data = data.filter((r) => r.category === category);
     }
 
     if (search) {
-      const s = search.toLowerCase();
-      filtered = filtered.filter(r => r.name.toLowerCase().includes(s));
+      const q = search.toLowerCase();
+      data = data.filter((r) => r.name.toLowerCase().includes(q));
     }
 
-    // Sort by latest
-    filtered.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-
-    return { data: filtered, total: filtered.length };
+    data.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    return { data, total: data.length };
   },
 
   getScheduledReports: async () => {
-    await delay(400);
-    return scheduledData;
+    const res = await reportsApi.getReports({ page: 1, limit: 100 });
+    return (res?.data || [])
+      .map(mapReport)
+      .filter((r) => r.isScheduled)
+      .map((r) => ({
+        id: r.id,
+        reportName: r.name,
+        frequency: 'Weekly (Monday, 9:00 AM)',
+        recipients: 'team@example.com',
+        format: 'PDF',
+        status: 'Active',
+      }));
   },
 
-  toggleFavorite: async (id) => {
-    await delay(300);
-    reportsData = reportsData.map(r => 
-      r.id === id ? { ...r, isFavorite: !r.isFavorite } : r
-    );
-    return reportsData.find(r => r.id === id);
+  createReport: async (payload) => {
+    const res = await reportsApi.generateReport(payload);
+    return mapReport(res?.data);
+  },
+
+  toggleFavorite: async () => {
+    return true;
   },
 
   deleteReport: async (id) => {
-    await delay(500);
-    reportsData = reportsData.filter(r => r.id !== id);
+    await reportsApi.deleteReport(id);
     return true;
   },
 
   getPreviewData: async (type) => {
-    await delay(800); // simulate query building
     return generatePreviewData(type);
-  }
+  },
 };

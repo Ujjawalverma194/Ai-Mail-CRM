@@ -45,11 +45,19 @@ export default function TemplateEditor() {
 
   const handleSave = async () => {
     setSaving(true);
-    // Simulate save
-    await new Promise(r => setTimeout(r, 800));
-    setSaving(false);
-    toast.success('Template saved successfully!');
-    if (isCreating) navigate('/templates');
+    try {
+      if (isCreating) {
+        await templateService.createTemplate(template);
+      } else {
+        await templateService.updateTemplate(id, template);
+      }
+      toast.success('Template saved successfully!');
+      navigate('/templates');
+    } catch (error) {
+      toast.error(error?.message || 'Failed to save template');
+    } finally {
+      setSaving(false);
+    }
   };
 
   if (loading) return <div style={{ padding: 'var(--space-48)', textAlign: 'center' }}>Loading editor...</div>;
