@@ -37,6 +37,11 @@ const CreateCampaignWizard = lazy(() => import('../features/campaigns/pages/Crea
 const CampaignDetails = lazy(() => import('../features/campaigns/pages/CampaignDetails'));
 
 const AIEmailWriter = lazy(() => import('../features/ai/emailWriter/pages/AIEmailWriter'));
+const InboxPredictor = lazy(() => import('../features/ai/inboxPredictor/pages/InboxPredictor'));
+const CampaignOptimizationWorkspace = lazy(() => import('../features/ai/campaignOptimization/pages/CampaignOptimizationWorkspace'));
+const AutoReplyWorkspace = lazy(() => import('../features/ai/autoReply/pages/AutoReplyWorkspace'));
+const PersonalizationWorkspace = lazy(() => import('../features/ai/personalization/pages/PersonalizationWorkspace'));
+const SegmentationWorkspace = lazy(() => import('../features/ai/segmentation/pages/SegmentationWorkspace'));
 const TemplatesGallery = lazy(() => import('../features/templates/pages/TemplatesGallery'));
 const TemplateEditor = lazy(() => import('../features/templates/pages/TemplateEditor'));
 const AutomationsList = lazy(() => import('../features/automations/pages/AutomationsList'));
@@ -92,6 +97,11 @@ export const protectedRoutes = [
   { path: '/automations/:id/edit', element: <AutomationBuilder />, roles: [roles.ADMIN, roles.MARKETING_MANAGER] },
   { path: '/ai/email-writer', element: <AIEmailWriter />, roles: [roles.ADMIN, roles.MARKETING_MANAGER, roles.SALES_EXECUTIVE] },
   { path: '/ai/subject-optimizer', element: <SubjectOptimizer />, roles: [roles.ADMIN, roles.MARKETING_MANAGER] },
+  { path: '/ai/inbox-predictor', element: <InboxPredictor />, roles: [roles.ADMIN, roles.MARKETING_MANAGER] },
+  { path: '/ai/campaign-optimization', element: <CampaignOptimizationWorkspace />, roles: [roles.ADMIN, roles.MARKETING_MANAGER] },
+  { path: '/ai/auto-reply', element: <AutoReplyWorkspace />, roles: [roles.ADMIN, roles.MARKETING_MANAGER, roles.SALES_EXECUTIVE] },
+  { path: '/ai/personalization', element: <PersonalizationWorkspace />, roles: [roles.ADMIN, roles.MARKETING_MANAGER, roles.SALES_EXECUTIVE] },
+  { path: '/ai/segmentation', element: <SegmentationWorkspace />, roles: [roles.ADMIN, roles.MARKETING_MANAGER, roles.SALES_EXECUTIVE] },
   { path: '/ai/spam-analyzer', element: <SpamAnalyzer />, roles: [roles.ADMIN, roles.MARKETING_MANAGER] },
   { path: '/analytics', element: <AnalyticsDashboard />, roles: [roles.ADMIN] }, // Strict admin only
   { path: '/reports', element: <ReportsDashboard />, roles: [roles.ADMIN, roles.MARKETING_MANAGER] },

@@ -10,7 +10,12 @@ import {
   Settings, 
   User, 
   Sparkles,
-  Bot
+  Bot,
+  MailCheck,
+  UserCog,
+  PieChart,
+  Rocket,
+  MessageSquare
 } from 'lucide-react';
 
 export const navigationConfig = [
@@ -48,6 +53,11 @@ export const navigationConfig = [
       { title: 'Email Writer', path: '/ai/email-writer', icon: Bot },
       { title: 'Subject Optimizer', path: '/ai/subject-optimizer', icon: Bot },
       { title: 'Spam Analyzer', path: '/ai/spam-analyzer', icon: Bot },
+      { title: 'Inbox Predictor', path: '/ai/inbox-predictor', icon: MailCheck },
+      { title: 'Personalization', path: '/ai/personalization', icon: UserCog },
+      { title: 'Segmentation', path: '/ai/segmentation', icon: PieChart },
+      { title: 'Campaign Optimizer', path: '/ai/campaign-optimization', icon: Rocket },
+      { title: 'Auto Reply', path: '/ai/auto-reply', icon: MessageSquare },
     ]
   },
   {
