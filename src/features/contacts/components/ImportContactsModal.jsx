@@ -1,15 +1,39 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import Modal from '../../../components/overlays/Modal';
 import Button from '../../../components/ui/Button';
-import { UploadCloud, CheckCircle } from 'lucide-react';
+import { UploadCloud, CheckCircle, FileText } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { contactService } from '../services/contactService';
 
 export default function ImportContactsModal({ isOpen, onClose, onImportComplete }) {
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
+  const [selectedFile, setSelectedFile] = useState(null);
+  const fileInputRef = useRef(null);
+
+  const handleFileClick = () => {
+    if (fileInputRef.current) {
+      fileInputRef.current.click();
+    }
+  };
+
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      // Basic check for CSV extension (could be improved)
+      if (file.name.endsWith('.csv') || file.type === 'text/csv') {
+        setSelectedFile(file);
+      } else {
+        toast.error('Please select a valid CSV file.');
+      }
+    }
+  };
 
   const handleUpload = () => {
+    if (!selectedFile) {
+      toast.error('Please select a file first.');
+      return;
+    }
     // Mock CSV parsing step
     setLoading(true);
     setTimeout(() => {
@@ -26,7 +50,10 @@ export default function ImportContactsModal({ isOpen, onClose, onImportComplete 
       onImportComplete();
       onClose();
       // Reset state for next open
-      setTimeout(() => setStep(1), 500);
+      setTimeout(() => {
+        setStep(1);
+        setSelectedFile(null);
+      }, 500);
     } catch (err) {
       toast.error('Import failed.');
     } finally {
@@ -36,13 +63,14 @@ export default function ImportContactsModal({ isOpen, onClose, onImportComplete 
 
   const handleClose = () => {
     setStep(1);
+    setSelectedFile(null);
     onClose();
   };
 
   const footer1 = (
     <>
       <Button variant="ghost" onClick={handleClose}>Cancel</Button>
-      <Button variant="primary" onClick={handleUpload} loading={loading}>Upload & Preview</Button>
+      <Button variant="primary" onClick={handleUpload} loading={loading} disabled={!selectedFile}>Upload & Preview</Button>
     </>
   );
 
@@ -67,8 +95,34 @@ export default function ImportContactsModal({ isOpen, onClose, onImportComplete 
           </div>
           <h4 style={{ margin: '0 0 var(--space-8)' }}>Upload CSV File</h4>
           <p className="text-muted" style={{ margin: '0 0 var(--space-20)' }}>Drag and drop your contacts CSV file here, or click to browse.</p>
-          <div style={{ border: '2px dashed var(--border-divider)', borderRadius: 'var(--radius-cards)', padding: 'var(--space-24)', cursor: 'pointer' }}>
-            <span className="text-primary" style={{ fontWeight: 500 }}>Browse Files</span>
+          
+          <input 
+            type="file" 
+            ref={fileInputRef} 
+            onChange={handleFileChange} 
+            accept=".csv, text/csv" 
+            style={{ display: 'none' }} 
+          />
+          
+          <div 
+            onClick={handleFileClick}
+            style={{ 
+              border: '2px dashed var(--border-divider)', 
+              borderRadius: 'var(--radius-cards)', 
+              padding: 'var(--space-24)', 
+              cursor: 'pointer',
+              backgroundColor: selectedFile ? 'rgba(37, 99, 235, 0.05)' : 'transparent',
+              transition: 'background-color 0.2s'
+            }}
+          >
+            {selectedFile ? (
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+                <FileText size={20} className="text-primary" />
+                <span style={{ fontWeight: 500, color: 'var(--text-primary)' }}>{selectedFile.name}</span>
+              </div>
+            ) : (
+              <span className="text-primary" style={{ fontWeight: 500 }}>Browse Files</span>
+            )}
           </div>
         </div>
       )}

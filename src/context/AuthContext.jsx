@@ -12,7 +12,13 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     const loadUser = async () => {
       const token = localStorage.getItem('accessToken');
-      if (token) {
+      const authTimestamp = localStorage.getItem('authTimestamp');
+      
+      // Check if session has expired (e.g., 1 hour = 3600000 ms)
+      const SESSION_TIMEOUT = 3600000;
+      const isExpired = authTimestamp && (Date.now() - parseInt(authTimestamp, 10)) > SESSION_TIMEOUT;
+
+      if (token && !isExpired) {
         try {
           const res = await authApi.getCurrentUser();
           setUser(res.data);
@@ -24,7 +30,12 @@ export const AuthProvider = ({ children }) => {
           setIsLoading(false);
         }
       } else {
-        setIsLoading(false);
+        if (isExpired) {
+          console.log('Session expired, logging out');
+          logout();
+        } else {
+          setIsLoading(false);
+        }
       }
     };
 
@@ -38,6 +49,7 @@ export const AuthProvider = ({ children }) => {
       const res = await authApi.login({ email, password });
       
       localStorage.setItem('accessToken', res.data.accessToken);
+      localStorage.setItem('authTimestamp', Date.now().toString());
       if (res.data.refreshToken) {
         localStorage.setItem('refreshToken', res.data.refreshToken);
       }
@@ -62,6 +74,7 @@ export const AuthProvider = ({ children }) => {
     } finally {
       localStorage.removeItem('accessToken');
       localStorage.removeItem('refreshToken');
+      localStorage.removeItem('authTimestamp');
       setUser(null);
       setIsAuthenticated(false);
     }

@@ -59,6 +59,8 @@ export const contactService = {
   createContact: async (contactData) => {
     await delay(800);
     const newContact = {
+      tags: [],
+      status: 'Active',
       ...contactData,
       id: "C-" + Math.floor(Math.random() * 10000).toString().padStart(4, '0'),
       name: contactData.firstName + " " + contactData.lastName,

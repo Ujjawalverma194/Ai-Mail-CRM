@@ -4,37 +4,23 @@ const ThemeContext = createContext();
 
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(() => {
-    return localStorage.getItem('crm_theme') || 'system';
+    const saved = localStorage.getItem('crm_theme');
+    if (saved === 'dark' || saved === 'light') return saved;
+    // Default to system preference if no theme is saved, but store it as 'light' or 'dark'
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   });
 
   const applyTheme = useCallback((currentTheme) => {
-    if (currentTheme === 'system') {
-      const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-    } else {
-      document.documentElement.setAttribute('data-theme', currentTheme);
-    }
+    document.documentElement.setAttribute('data-theme', currentTheme);
   }, []);
 
   useEffect(() => {
     localStorage.setItem('crm_theme', theme);
     applyTheme(theme);
-
-    if (theme === 'system') {
-      const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-      const handleChange = () => applyTheme('system');
-      
-      mediaQuery.addEventListener('change', handleChange);
-      return () => mediaQuery.removeEventListener('change', handleChange);
-    }
   }, [theme, applyTheme]);
 
   const toggleTheme = useCallback(() => {
-    setTheme(prev => {
-      if (prev === 'light') return 'dark';
-      if (prev === 'dark') return 'system';
-      return 'light';
-    });
+    setTheme(prev => prev === 'light' ? 'dark' : 'light');
   }, []);
 
   const value = useMemo(() => ({

@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, ChevronRight, LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { ChevronDown, ChevronRight, LogOut, PanelLeftClose, PanelLeftOpen, Send } from 'lucide-react';
 import { navigationConfig, bottomNavigationConfig } from '../../constants/navigation';
+import { useAuth } from '../../context/AuthContext';
 import './Sidebar.css';
 
 const NavItem = ({ item, isCollapsed }) => {
@@ -100,6 +101,8 @@ const NavItem = ({ item, isCollapsed }) => {
 };
 
 export default function Sidebar({ isCollapsed, setIsCollapsed, isMobileOpen, setIsMobileOpen }) {
+  const { logout } = useAuth();
+  
   return (
     <motion.aside 
       className={"sidebar " + (isCollapsed ? "collapsed " : "") + (isMobileOpen ? "mobile-open" : "")}
@@ -116,7 +119,9 @@ export default function Sidebar({ isCollapsed, setIsCollapsed, isMobileOpen, set
               animate={{ opacity: 1, width: 'auto' }}
               exit={{ opacity: 0, width: 0 }}
             >
-              <div className="brand-logo" />
+              <div className="brand-logo">
+                <Send size={18} color="#ffffff" strokeWidth={2.5} />
+              </div>
               <h2 className="brand-text">CRM</h2>
             </motion.div>
           )}
@@ -150,7 +155,7 @@ export default function Sidebar({ isCollapsed, setIsCollapsed, isMobileOpen, set
       </nav>
 
       <div className="sidebar-footer">
-        <button className="nav-link text-danger logout-btn" title={isCollapsed ? "Log Out" : ""}>
+        <button className="nav-link text-danger logout-btn" title={isCollapsed ? "Log Out" : ""} onClick={logout}>
           <LogOut size={20} className="nav-icon" />
           <AnimatePresence>
             {!isCollapsed && (

@@ -121,3 +121,30 @@
   Tablet: >= 768px
   Mobile: < 768px
 */
+
+[data-theme="dark"] {
+  /* Backgrounds & Surfaces */
+  --bg-main: #0f172a;             /* Slate 900 */
+  --bg-surface: #1e293b;          /* Slate 800 */
+  --bg-card: #1e293b;
+  --bg-sidebar: #1e293b;          /* Elevated surface to separate from main bg */
+  --bg-navbar: #1e293b;
+  --bg-overlay: rgba(2, 6, 23, 0.7);
+  --bg-disabled: #334155;
+
+  /* Borders & Dividers */
+  --border-color: #334155;        /* Slate 700 */
+  --border-divider: #1e293b;      /* Slate 800 */
+
+  /* Typography Colors */
+  --text-primary: #f8fafc;        /* Slate 50 */
+  --text-secondary: #cbd5e1;      /* Slate 300 (Brighter for better readability) */
+  --text-muted: #94a3b8;          /* Slate 400 */
+  --text-disabled: #64748b;       /* Slate 500 */
+  
+  /* Semantic Light Adjustments for Dark Mode */
+  --color-success-light: rgba(16, 185, 129, 0.15);
+  --color-danger-light: rgba(239, 68, 68, 0.15);
+  --color-warning-light: rgba(245, 158, 11, 0.15);
+  --color-primary-light: rgba(37, 99, 235, 0.15);
+}

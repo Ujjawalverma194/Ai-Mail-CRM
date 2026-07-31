@@ -57,6 +57,9 @@
   background: linear-gradient(135deg, var(--color-primary), var(--color-info));
   border-radius: var(--radius-buttons);
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .brand-text {
@@ -67,7 +70,7 @@
 }
 
 .collapse-btn {
-  color: var(--text-muted);
+  color: #cbd5e1;
   background: none;
   border: none;
   cursor: pointer;
@@ -112,7 +115,7 @@
   justify-content: space-between;
   padding: var(--space-12);
   border-radius: var(--radius-buttons);
-  color: var(--text-muted);
+  color: #cbd5e1; /* Fixed light slate for visibility on dark sidebar */
   font-weight: 500;
   font-size: 0.875rem;
   transition: all var(--transition-fast);

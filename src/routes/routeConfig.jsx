@@ -40,8 +40,18 @@ const AIEmailWriter = lazy(() => import('../features/ai/emailWriter/pages/AIEmai
 const InboxPredictor = lazy(() => import('../features/ai/inboxPredictor/pages/InboxPredictor'));
 const CampaignOptimizationWorkspace = lazy(() => import('../features/ai/campaignOptimization/pages/CampaignOptimizationWorkspace'));
 const AutoReplyWorkspace = lazy(() => import('../features/ai/autoReply/pages/AutoReplyWorkspace'));
+const WarmupWorkspace = lazy(() => import('../features/ai/warmup/pages/WarmupWorkspace'));
+const BounceWorkspace = lazy(() => import('../features/ai/bounceAnalysis/pages/BounceWorkspace'));
+const SmtpWorkspace = lazy(() => import('../features/ai/smtpHealth/pages/SmtpWorkspace'));
+const ComplianceWorkspace = lazy(() => import('../features/ai/compliance/pages/ComplianceWorkspace'));
+const LeadScoringWorkspace = lazy(() => import('../features/ai/leadScoring/pages/LeadScoringWorkspace'));
+const CampaignBuilderWorkspace = lazy(() => import('../features/ai/campaignBuilder/pages/CampaignBuilderWorkspace'));
+const EnterpriseCopilotWorkspace = lazy(() => import('../features/ai/chatAssistant/pages/EnterpriseCopilotWorkspace'));
+const ValidationWorkspace = lazy(() => import('../features/ai/emailValidation/pages/ValidationWorkspace'));
 const PersonalizationWorkspace = lazy(() => import('../features/ai/personalization/pages/PersonalizationWorkspace'));
 const SegmentationWorkspace = lazy(() => import('../features/ai/segmentation/pages/SegmentationWorkspace'));
+const ReputationWorkspace = lazy(() => import('../features/ai/reputation/pages/ReputationWorkspace'));
+const ExecutiveWorkspace = lazy(() => import('../features/ai/executiveAnalytics/pages/ExecutiveWorkspace'));
 const TemplatesGallery = lazy(() => import('../features/templates/pages/TemplatesGallery'));
 const TemplateEditor = lazy(() => import('../features/templates/pages/TemplateEditor'));
 const AutomationsList = lazy(() => import('../features/automations/pages/AutomationsList'));
@@ -100,9 +110,19 @@ export const protectedRoutes = [
   { path: '/ai/inbox-predictor', element: <InboxPredictor />, roles: [roles.ADMIN, roles.MARKETING_MANAGER] },
   { path: '/ai/campaign-optimization', element: <CampaignOptimizationWorkspace />, roles: [roles.ADMIN, roles.MARKETING_MANAGER] },
   { path: '/ai/auto-reply', element: <AutoReplyWorkspace />, roles: [roles.ADMIN, roles.MARKETING_MANAGER, roles.SALES_EXECUTIVE] },
+  { path: '/ai/warmup', element: <WarmupWorkspace />, roles: [roles.ADMIN, roles.MARKETING_MANAGER] },
+  { path: '/ai/bounce-analysis', element: <BounceWorkspace />, roles: [roles.ADMIN, roles.MARKETING_MANAGER] },
+  { path: '/ai/smtp-health', element: <SmtpWorkspace />, roles: [roles.ADMIN, roles.MARKETING_MANAGER, roles.SALES_EXECUTIVE, roles.SUPPORT_AGENT] },
+  { path: '/ai/compliance', element: <ComplianceWorkspace />, roles: [roles.ADMIN, roles.MARKETING_MANAGER, roles.SALES_EXECUTIVE, roles.SUPPORT_AGENT] },
+  { path: '/ai/lead-scoring', element: <LeadScoringWorkspace />, roles: [roles.ADMIN, roles.MARKETING_MANAGER, roles.SALES_EXECUTIVE, roles.SUPPORT_AGENT] },
+  { path: '/ai/campaign-builder', element: <CampaignBuilderWorkspace />, roles: [roles.ADMIN, roles.MARKETING_MANAGER] },
+  { path: '/ai/copilot', element: <EnterpriseCopilotWorkspace />, roles: [roles.ADMIN, roles.MARKETING_MANAGER, roles.SALES_EXECUTIVE] },
+  { path: '/ai/email-validation', element: <ValidationWorkspace />, roles: [roles.ADMIN, roles.MARKETING_MANAGER, roles.SALES_EXECUTIVE] },
   { path: '/ai/personalization', element: <PersonalizationWorkspace />, roles: [roles.ADMIN, roles.MARKETING_MANAGER, roles.SALES_EXECUTIVE] },
   { path: '/ai/segmentation', element: <SegmentationWorkspace />, roles: [roles.ADMIN, roles.MARKETING_MANAGER, roles.SALES_EXECUTIVE] },
   { path: '/ai/spam-analyzer', element: <SpamAnalyzer />, roles: [roles.ADMIN, roles.MARKETING_MANAGER] },
+  { path: '/ai/reputation', element: <ReputationWorkspace />, roles: [roles.ADMIN, roles.MARKETING_MANAGER, roles.SALES_EXECUTIVE] },
+  { path: '/ai/executive', element: <ExecutiveWorkspace />, roles: [roles.ADMIN] },
   { path: '/analytics', element: <AnalyticsDashboard />, roles: [roles.ADMIN] }, // Strict admin only
   { path: '/reports', element: <ReportsDashboard />, roles: [roles.ADMIN, roles.MARKETING_MANAGER] },
   { path: '/reports/scheduled', element: <ScheduledReports />, roles: [roles.ADMIN, roles.MARKETING_MANAGER] },

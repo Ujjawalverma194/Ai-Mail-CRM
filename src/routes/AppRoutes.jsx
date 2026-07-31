@@ -79,6 +79,8 @@ export default function AppRoutes() {
                 )
               )
             ))}
+            {/* Unauthorized access fallback */}
+            <Route path="/unauthorized" element={<UnauthorizedPage />} />
           </Route>
         </Route>
 
@@ -87,11 +89,7 @@ export default function AppRoutes() {
         {/* ============================== */}
         {/* Default Root Redirect to Dashboard */}
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
-        
-        {/* Unauthorized access fallback */}
-        <Route element={<DashboardLayout />}>
-          <Route path="/unauthorized" element={<UnauthorizedPage />} />
-        </Route>
+
 
         {/* 404 Catch All */}
         <Route path="*" element={<NotFoundPage />} />

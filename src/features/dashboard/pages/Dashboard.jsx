@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Plus } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import PageWrapper from '../../../layouts/DashboardLayout/PageWrapper';
 import Button from '../../../components/ui/Button';
@@ -15,6 +16,7 @@ import './Dashboard.css';
 
 export default function Dashboard() {
   const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
 
   useEffect(() => {
     // Simulate API fetch for dashboard data
@@ -29,7 +31,7 @@ export default function Dashboard() {
       title="Overview" 
       subtitle="Welcome back, John. Here's what's happening today."
       actions={
-        <Button variant="primary" iconLeft={<Plus size={16} />}>
+        <Button variant="primary" iconLeft={<Plus size={16} />} onClick={() => navigate('/campaigns/create')}>
           Create Campaign
         </Button>
       }

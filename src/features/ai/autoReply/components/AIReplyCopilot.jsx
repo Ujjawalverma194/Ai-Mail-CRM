@@ -19,6 +19,7 @@ export default function AIReplyCopilot({ data, onApplyAction, loadingAction }) {
       </div>
     );
   }
+  
 
   const { context, metrics, recommendations } = data;
 

@@ -57,8 +57,14 @@ export default function Navbar({ onMenuClick }) {
         </motion.div>
 
         <div className="navbar-actions">
-          <button className="icon-btn" onClick={toggleTheme} title={`Theme: ${theme}`}>
-            {theme === 'dark' ? <Moon size={20} /> : theme === 'system' ? <Monitor size={20} /> : <Sun size={20} />}
+          <button 
+            className={`theme-toggle-switch ${theme === 'dark' ? 'dark' : 'light'}`} 
+            onClick={toggleTheme} 
+            title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} Mode`}
+          >
+            <div className="theme-toggle-handle">
+              {theme === 'dark' ? <Moon size={14} /> : <Sun size={14} />}
+            </div>
           </button>
           
           <button className="icon-btn notification-btn" onClick={() => setIsDrawerOpen(true)}>
